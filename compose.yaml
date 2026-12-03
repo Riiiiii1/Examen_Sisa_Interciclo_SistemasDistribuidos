@@ -1,0 +1,30 @@
+services:
+  procesador:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: procesador
+      SERVER_PORT: "8081"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8081/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  entrada:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: entrada
+      SERVER_PORT: "8080"
+      PROCESADOR_URL: http://procesador:8081
+    ports:
+      - "8080:8080"
+    depends_on:
+      procesador:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
